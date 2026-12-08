@@ -1,0 +1,18 @@
+---
+title: "About Me"
+image: "IMG_0750 copy.jpeg"
+about:
+  template: solana
+  links:
+    - icon: envelope
+      text: Contact Me
+      href: mailto:as350@uark.edu
+    - icon: github
+      text: GitHub
+      href: https://github.com/Asayvongsalaflare
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/adrian-sayvongsa-50754337b/
+---
+
+I am a sophomore Industrial Engineering and Operational Analytics at the University of Arkansas

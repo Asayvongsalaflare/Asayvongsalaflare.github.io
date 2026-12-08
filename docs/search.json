@@ -1,0 +1,93 @@
+[
+  {
+    "objectID": "posts/welcome/index.html",
+    "href": "posts/welcome/index.html",
+    "title": "Welcome To My Blog",
+    "section": "",
+    "text": "This is the first post in a Quarto blog. Welcome!\n\nSince this post doesn’t specify an explicit image, the first image in the post will be used in the listing page of posts."
+  },
+  {
+    "objectID": "posts/Leipzig 2.0/leipzig.html",
+    "href": "posts/Leipzig 2.0/leipzig.html",
+    "title": "Leipzig 2.0: Battle Simulator",
+    "section": "",
+    "text": "This post contains my Computing Methods for IE II (INEG 22203) final group project. Leipzig 2.0 is a web app that simulates historical battles to predict who wins and how many casualties each side takes. The user can load a real battle or build their own armies and battlefield, then run the battle thousands of times to see the odds."
+  },
+  {
+    "objectID": "posts/Leipzig 2.0/leipzig.html#how-it-works",
+    "href": "posts/Leipzig 2.0/leipzig.html#how-it-works",
+    "title": "Leipzig 2.0: Battle Simulator",
+    "section": "How it works",
+    "text": "How it works\nThe combat rules come from Europa Universalis IV’s land warfare system, and the terrain rules come from Europa Universalis V. Each side picks its infantry, cavalry, and guns, a tech level, a morale bonus, and a general. There are 8 EU4 tech levels, from the Italian Wars (tech 9) to the Napoleonic era (tech 30), and 32 real generals like Napoleon, Wellington, and Gustavus Adolphus with their fire and shock skills taken from the EU4 game files. The battlefield adds terrain, vegetation, and river crossing penalties for the attacker.\nA battle is fought in 20 minute turns. Phases last one hour and switch between Fire and Shock. Each phase both sides roll a die, and casualties are calculated from the roll, the general’s skill edge, the unit type, and the tech level. Combat width limits how many troops can fight at once, artillery fires from the back row, and each gun counts as its crew of 11 men. An army loses when its morale breaks or its front line is wiped out."
+  },
+  {
+    "objectID": "posts/Leipzig 2.0/leipzig.html#monte-carlo-simulation",
+    "href": "posts/Leipzig 2.0/leipzig.html#monte-carlo-simulation",
+    "title": "Leipzig 2.0: Battle Simulator",
+    "section": "Monte Carlo simulation",
+    "text": "Monte Carlo simulation\nBecause of the dice, one battle can go either way, so the main computing piece is a Monte Carlo simulation. It replays the same battle 500 times by default (100 to 5,000) and reports the attacker’s win chance, the expected casualties for each side, and the average length of the battle. The app also shows one sample battle with a turn by turn log of dice, losses, morale, and strength, and you can reroll it."
+  },
+  {
+    "objectID": "posts/Leipzig 2.0/leipzig.html#historical-battles",
+    "href": "posts/Leipzig 2.0/leipzig.html#historical-battles",
+    "title": "Leipzig 2.0: Battle Simulator",
+    "section": "Historical battles",
+    "text": "Historical battles\nThe app has presets for Leipzig (1813), Waterloo (1815), Borodino (1812), and Breitenfeld (1631), with troops, guns, and real casualties from each battle’s Wikipedia page. For each preset it compares the prediction to what actually happened. Running 5,000 simulations of each, the model picks the right winner in all 4 battles.\n\n\n\nBattle\nSimulated attacker win\nActual winner\n\n\n\n\nLeipzig (1813)\n99.6%\nAttacker\n\n\nWaterloo (1815)\n0.5%\nDefender\n\n\nBorodino (1812)\n94.4%\nAttacker\n\n\nBreitenfeld (1631)\n97.9%\nAttacker\n\n\n\n\n\n\nSimulated vs. actual casualties for each preset battle (5,000 runs each). The casualty estimates are close for Borodino and the Waterloo defender, but the model overestimates the attacker’s losses at Leipzig and Breitenfeld and underestimates the French losses at Waterloo."
+  },
+  {
+    "objectID": "posts/Leipzig 2.0/leipzig.html#custom-battles",
+    "href": "posts/Leipzig 2.0/leipzig.html#custom-battles",
+    "title": "Leipzig 2.0: Battle Simulator",
+    "section": "Custom battles",
+    "text": "Custom battles\nThe user can also make up their own battle. Any unit type can be renamed and given a worth in regular units, so for example infantry renamed “Thor” with a worth of 1,000,000 fights like a million soldiers."
+  },
+  {
+    "objectID": "posts/Leipzig 2.0/leipzig.html#tools",
+    "href": "posts/Leipzig 2.0/leipzig.html#tools",
+    "title": "Leipzig 2.0: Battle Simulator",
+    "section": "Tools",
+    "text": "Tools\nJava 17, Spring Boot, Vaadin for the user interface, and Gradle."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "About Me",
+    "section": "",
+    "text": "I am a sophomore Industrial Engineering and Operational Analytics at the University of Arkansas"
+  },
+  {
+    "objectID": "index.html#about",
+    "href": "index.html#about",
+    "title": "About Me",
+    "section": "",
+    "text": "I am a sophomore Industrial Engineering and Operational Analytics at the University of Arkansas"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About Me",
+    "section": "",
+    "text": "I am a sophomore Industrial Engineering and Operational Analytics at the University of Arkansas"
+  },
+  {
+    "objectID": "posts/Data Visualization Project/datavis.html",
+    "href": "posts/Data Visualization Project/datavis.html",
+    "title": "Formula 1 Data Visualization 2011-2024",
+    "section": "",
+    "text": "This post contains a data visualization team project. The dataset consists of all information on the Formula 1 races, drivers, constructors, qualifying, circuits, lap times, pit stops, championships from 2011 till the latest 2024 season.\n\n\n\nWhat is the distribution of starting position on the grid of all drivers who won? This question was interesting to us because we wanted to know if starting position has an affect on final position. First deleted all unnecessary data from the excel. The only necessary data needy to show the relationship between starting grid position and performance in the race is the starting grid position and the final position finished in the race. After we only had the important data, we filtered the data so that it was only showing the data from 2011-2024.Then we made the data into a histogram graph. We added axis titles to help the viewers understand what the data was representing. To make the graph more visibly appealing we changed the color of the bars to red and removed the border of the graph to make it look neat. Finally we answered the questing that we had started with\n\n\nWhich constructor (team, essentially) overall has the most wins? This question was interesting to us because we wanted to see which team is running the show at Formula 1. Used the constructor_standings dataset and filtered it down to count only wins from 2011 onwards, and then used a pivot table of that data to see which constructorid was tied to which constructor, then created the bar graph from that. We created the chart by removing chart title and border, making the histogram red, and adding axis titles\n\n\n\nWhich constructor (team, essentially) overall has the most wins? This question was interesting to us because we wanted to see which team is running the show at Formula 1. Used the constructor_standings dataset and filtered it down to count only wins from 2011 onwards, and then used a pivot table of that data to see which constructorid was tied to which constructor, then created the bar graph from that. We created the chart by removing chart title and border, making the histogram red, and adding axis titles\n\n\n\n\n\nHave F1 pit stop times improved from 2011 through to 2024? We thought this was interesting because as we wanted to see whether in 10 years if pit stops can be even faster than what is already is. We Used the pit_stops dataset and created a line graph of every pitstop, filtering out every outlier by excluding all that lasted longer than Q3+(1.5*IQR) milliseconds. To create the chart we made the line red, removed border, gridlines, and chart title, and added axis titles.\n\n\n\n\n\nIs there a relation between average number of pit stops and number of wins? This was interesting to us because during a race a pit stop can make or break the race so we wanted to see if there was any correlation. We used a pivot table to collect average pitstops per race for every driver who raced in the 2011-2024 seasons, then found how many wins that driver had in the same seasons, then created the scatter chart based off of that. We created the chart by removing chart title, border, and gridlines, then making the points red, then adding axis titles and trendline/R^2 value."
+  },
+  {
+    "objectID": "posts/post-with-code/index.html",
+    "href": "posts/post-with-code/index.html",
+    "title": "Post With Code",
+    "section": "",
+    "text": "This is a post with executable code.\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "Projects.html",
+    "href": "Projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "Leipzig 2.0: Battle Simulator\n\n\n\nJava\n\nSimulation\n\nMonte Carlo\n\nGroup Project\n\n\n\n\n\n\n\n\n\nDec 6, 2026\n\n\nMe, Bridger Hastings, Jeffrey King\n\n\n\n\n\n\n\n\n\n\n\n\nFormula 1 Data Visualization 2011-2024\n\n\n\nPowerPoint\n\npresentation\n\nData Analysis\n\nExcel\n\n\n\n\n\n\n\n\n\nDec 8, 2025\n\n\nMe,Rachel Hudgins, Aiden Mackay,Connor Gage\n\n\n\n\n\n\n\n\n\n\n\n\nPost With Code\n\n\n\nnews\n\ncode\n\nanalysis\n\n\n\n\n\n\n\n\n\nOct 25, 2025\n\n\nHarlow Malloc\n\n\n\n\n\n\n\n\n\n\n\n\nWelcome To My Blog\n\n\n\nnews\n\n\n\n\n\n\n\n\n\nOct 22, 2025\n\n\nTristan O’Malley\n\n\n\n\n\nNo matching items"
+  }
+]

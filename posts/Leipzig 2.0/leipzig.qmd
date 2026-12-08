@@ -1,0 +1,40 @@
+---
+title: "Leipzig 2.0: Battle Simulator"
+author: "Me, Bridger Hastings, Jeffrey King"
+date: "2026-12-06"
+categories: [Java, Simulation, Monte Carlo, Group Project]
+image: "casualties.png"
+---
+
+This post contains my Computing Methods for IE II (INEG 22203) final group project. Leipzig 2.0 is a web app that simulates historical battles to predict who wins and how many casualties each side takes. The user can load a real battle or build their own armies and battlefield, then run the battle thousands of times to see the odds.
+
+## How it works
+
+The combat rules come from Europa Universalis IV's land warfare system, and the terrain rules come from Europa Universalis V. Each side picks its infantry, cavalry, and guns, a tech level, a morale bonus, and a general. There are 8 EU4 tech levels, from the Italian Wars (tech 9) to the Napoleonic era (tech 30), and 32 real generals like Napoleon, Wellington, and Gustavus Adolphus with their fire and shock skills taken from the EU4 game files. The battlefield adds terrain, vegetation, and river crossing penalties for the attacker.
+
+A battle is fought in 20 minute turns. Phases last one hour and switch between Fire and Shock. Each phase both sides roll a die, and casualties are calculated from the roll, the general's skill edge, the unit type, and the tech level. Combat width limits how many troops can fight at once, artillery fires from the back row, and each gun counts as its crew of 11 men. An army loses when its morale breaks or its front line is wiped out.
+
+## Monte Carlo simulation
+
+Because of the dice, one battle can go either way, so the main computing piece is a Monte Carlo simulation. It replays the same battle 500 times by default (100 to 5,000) and reports the attacker's win chance, the expected casualties for each side, and the average length of the battle. The app also shows one sample battle with a turn by turn log of dice, losses, morale, and strength, and you can reroll it.
+
+## Historical battles
+
+The app has presets for Leipzig (1813), Waterloo (1815), Borodino (1812), and Breitenfeld (1631), with troops, guns, and real casualties from each battle's Wikipedia page. For each preset it compares the prediction to what actually happened. Running 5,000 simulations of each, the model picks the right winner in all 4 battles.
+
+| Battle | Simulated attacker win | Actual winner |
+|---|---|---|
+| Leipzig (1813) | 99.6% | Attacker |
+| Waterloo (1815) | 0.5% | Defender |
+| Borodino (1812) | 94.4% | Attacker |
+| Breitenfeld (1631) | 97.9% | Attacker |
+
+![Simulated vs. actual casualties for each preset battle (5,000 runs each). The casualty estimates are close for Borodino and the Waterloo defender, but the model overestimates the attacker's losses at Leipzig and Breitenfeld and underestimates the French losses at Waterloo.](casualties.png)
+
+## Custom battles
+
+The user can also make up their own battle. Any unit type can be renamed and given a worth in regular units, so for example infantry renamed "Thor" with a worth of 1,000,000 fights like a million soldiers.
+
+## Tools
+
+Java 17, Spring Boot, Vaadin for the user interface, and Gradle.
