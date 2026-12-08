@@ -1,40 +1,114 @@
 ---
-title: "Leipzig 2.0: Battle Simulator"
+title: "Leipzig 2.0: Refighting Napoleon's Battles with Monte Carlo Simulation"
 author: "Me, Bridger Hastings, Jeffrey King"
 date: "2026-12-06"
 categories: [Java, Simulation, Monte Carlo, Group Project]
-image: "casualties.png"
+image: "results.png"
 ---
 
-This post contains my Computing Methods for IE II (INEG 22203) final group project. Leipzig 2.0 is a web app that simulates historical battles to predict who wins and how many casualties each side takes. The user can load a real battle or build their own armies and battlefield, then run the battle thousands of times to see the odds.
+## Project Summary & Skills Used
 
-## How it works
+**Team:** Adrian Sayvongsa, [Bridger Hastings](https://BridgerHastings.github.io), and [Jeffrey King](https://JEFFREY-GITHUB-USERNAME.github.io)
 
-The combat rules come from Europa Universalis IV's land warfare system, and the terrain rules come from Europa Universalis V. Each side picks its infantry, cavalry, and guns, a tech level, a morale bonus, and a general. There are 8 EU4 tech levels, from the Italian Wars (tech 9) to the Napoleonic era (tech 30), and 32 real generals like Napoleon, Wellington, and Gustavus Adolphus with their fire and shock skills taken from the EU4 game files. The battlefield adds terrain, vegetation, and river crossing penalties for the attacker.
+Leipzig 2.0 is a web app that predicts who wins a historical battle and how many casualties each side takes. It is named after the Battle of Leipzig (1813), the biggest battle of the Napoleonic Wars. The user picks a real battle or builds their own, sets each army's infantry, cavalry, artillery, tech level, morale, and general, chooses the terrain, and runs the battle thousands of times to see the odds.
 
-A battle is fought in 20 minute turns. Phases last one hour and switch between Fire and Shock. Each phase both sides roll a die, and casualties are calculated from the roll, the general's skill edge, the unit type, and the tech level. Combat width limits how many troops can fight at once, artillery fires from the back row, and each gun counts as its crew of 11 men. An army loses when its morale breaks or its front line is wiped out.
+**Data:** The combat rules and numbers come from Europa Universalis IV (EU4): its land warfare rules, its 8 military tech levels, and 32 real generals with fire and shock skills taken from the EU4 game files. The terrain penalties come from Europa Universalis V. Troop counts, guns, and real casualties for the preset battles come from each battle's Wikipedia page. Every value is cited in the project README.
 
-## Monte Carlo simulation
+**Industrial Engineering concept:** The core of the project is **Monte Carlo simulation**, the same stochastic modeling idea used in IE to study systems with uncertainty. One battle depends on dice rolls, so a single run tells you almost nothing. Running it hundreds or thousands of times gives a probability of winning and expected losses, and then the model is validated by comparing its predictions to what actually happened.
 
-Because of the dice, one battle can go either way, so the main computing piece is a Monte Carlo simulation. It replays the same battle 500 times by default (100 to 5,000) and reports the attacker's win chance, the expected casualties for each side, and the average length of the battle. The app also shows one sample battle with a turn by turn log of dice, losses, morale, and strength, and you can reroll it.
+**Skills used:**
 
-## Historical battles
+- **Custom Java classes:** the model is split into classes like `Army`, `TechLevel`, `General`, `Battle`, `MonteCarlo`, `TurnLog`, and `Preset`
+- **Inheritance:** the UI classes `MainView` and `ArmyPanel` extend Vaadin's `VerticalLayout`
+- **ArrayLists:** the battle presets and the turn by turn battle log are stored in `ArrayList`s
+- **External libraries:** Vaadin for the user interface, running on Spring Boot and built with Gradle
+- **GitHub:** the three of us worked out of a shared team repository
 
-The app has presets for Leipzig (1813), Waterloo (1815), Borodino (1812), and Breitenfeld (1631), with troops, guns, and real casualties from each battle's Wikipedia page. For each preset it compares the prediction to what actually happened. Running 5,000 simulations of each, the model picks the right winner in all 4 battles.
+## Project Development Process
 
-| Battle | Simulated attacker win | Actual winner |
-|---|---|---|
-| Leipzig (1813) | 99.6% | Attacker |
-| Waterloo (1815) | 0.5% | Defender |
-| Borodino (1812) | 94.4% | Attacker |
-| Breitenfeld (1631) | 97.9% | Attacker |
+**Original idea.** We wanted to build a simulator that could refight the Battle of Leipzig and other famous battles and see if the result would come out the same. The first version had a lot of numbers we made up ourselves, like bonuses for weather, surprise attacks, and defensive posture, and our plan was to use the CDB90 dataset of 660 historical battles as our data.
 
-![Simulated vs. actual casualties for each preset battle (5,000 runs each). The casualty estimates are close for Borodino and the Waterloo defender, but the model overestimates the attacker's losses at Leipzig and Breitenfeld and underestimates the French losses at Waterloo.](casualties.png)
+**How it changed.** Our professor told us we couldn't use hard-coded multipliers that we made up. Every number had to come from a source. That changed the whole project. We switched to EU4's land warfare system as the base, because it is a well documented combat model where every value can be traced back to the game files or wiki. Our advisor approved using video game data, and we agreed the main pieces would be the Monte Carlo simulation and letting the user customize everything.
 
-## Custom battles
+**Roadblocks.**
 
-The user can also make up their own battle. Any unit type can be renamed and given a worth in regular units, so for example infantry renamed "Thor" with a worth of 1,000,000 fights like a million soldiers.
+- **Sourcing every number.** Instead of guessing, we went through EU4's tech, unit, and general files and cited each value. Anything we couldn't source, like weather and surprise, we removed.
+- **Fitting the data.** CDB90 records strength, cavalry, and artillery but doesn't match the way our simulator breaks armies down, so we dropped it and used Wikipedia figures for the presets instead.
+- **Getting the results right.** Early test runs with placeholder generals got Borodino wrong. Once we added the real generals and real troop numbers, the model predicted the right winner in all 4 preset battles.
 
-## Tools
+**Did it match our expectations?** It changed a lot. We started out expecting a data-driven model built on a dataset, and ended up with a rules-based simulation that we validate against real battles. In the end, I think that worked better, because every number in the model has a source.
 
-Java 17, Spring Boot, Vaadin for the user interface, and Gradle.
+## Key Features
+
+### Build any battle
+
+The user can load a preset or change anything: armies, tech level, generals, terrain, vegetation, and river crossings. Changing any setting switches the battle to "Custom." There is also a custom units option. For example, you can rename infantry "Thor" and make each one worth 1,000,000 soldiers.
+
+![Battle setup for Leipzig (1813), with the Coalition attacking Napoleon's French Empire.](setup.png)
+
+### The Monte Carlo simulation
+
+This is the part of the project I wrote, and the most important piece of code in it. It copies both armies, fights the battle `runs` times with one seeded random number generator, and averages the results. Copying the armies matters, because otherwise the losses from one run would carry over into the next.
+
+``` java
+for (int i = 0; i < runs; i++) {
+    BattleResult result = new Battle(attacker.copy(), defender.copy(), terrainPenalty, random).run();
+    if (result.attackerWon()) {
+        attackerWins++;
+    }
+    attackerLosses = attackerLosses + result.getAttacker().troopLosses();
+    defenderLosses = defenderLosses + result.getDefender().troopLosses();
+    turns = turns + result.getTurns();
+}
+attackerWinChance = (double) attackerWins / runs;
+```
+
+The app shows the prediction next to the real historical result and one sample battle, so you can see both the odds and what a single battle looks like.
+
+![Prediction, historical result, and one sample battle for Leipzig.](results.png)
+
+### The combat formula
+
+Each 20 minute turn, both sides deal casualties using EU4's formula. The dice roll is adjusted by the general's skill edge, the unit's offense and defense pips, and the terrain penalty. Combat width limits how many soldiers can fight at once, which is what keeps huge battles like Leipzig from ending in an hour.
+
+``` java
+int rollTotal = roll + generalEdge + tech.offense(type, fire) - enemy.getTech().defense(Army.INFANTRY, fire);
+if (isAttacker) {
+    rollTotal = rollTotal + terrainPenalty;
+}
+double damage = baseCasualties(rollTotal) * (men / REGIMENT) * tech.modifier(type, fire)
+        / enemy.getTech().getTactics() * (1 + turn / 100.0);
+```
+
+The turn by turn log shows every phase of a sample battle: the dice, the losses, and how each side's morale and strength drop until one army breaks.
+
+![Turn by turn log of a sample battle.](log.png)
+
+### Showing our sources
+
+A reference tab lists all 8 tech levels, the rules in plain English, and every general with the EU4 file, name, and date their skills came from.
+
+![Tech levels, rules, and generals reference tab.](rules.png)
+
+### Results
+
+Running 5,000 simulations of each preset, the model picks the right winner in all 4 battles.
+
+| Battle             | Simulated attacker win | Actual winner |
+|--------------------|------------------------|---------------|
+| Leipzig (1813)     | 99.6%                  | Attacker      |
+| Waterloo (1815)    | 0.5%                   | Defender      |
+| Borodino (1812)    | 94.4%                  | Attacker      |
+| Breitenfeld (1631) | 97.9%                  | Attacker      |
+
+![Simulated vs. actual casualties (5,000 runs each). The estimates are close for Borodino and the Waterloo defender, but the model overestimates the attacker's losses at Leipzig and Breitenfeld and underestimates the French losses at Waterloo.](casualties.png)
+
+## Reflection
+
+I wrote three of the project's classes: `MonteCarlo`, `BattleResult`, and `ArmyPanel`. `MonteCarlo` is the core of the simulation. It replays the same battle hundreds of times, making fresh copies of both armies each run so losses don't carry over, then averages the wins, casualties, and battle length to get a win percentage and expected losses. `BattleResult` stores the outcome of one battle: who won, why it ended, how long it took, and the turn by turn log. `ArmyPanel` is the input form for each army. It extends Vaadin's `VerticalLayout`, fills in a general's skills when you pick one from the list, switches to "Custom" if you edit them by hand, and turns the form into an `Army` object the simulation can run.
+
+The biggest thing I learned from this project is how much easier a program is to understand when it's split into classes that each do one job. Once I knew what `Army`, `Battle`, and `MonteCarlo` each did, I could follow a whole battle from the input form to the final prediction.
+
+I also learned that scope changes are normal. Our project looked very different at the end than it did at the start, and going back to the requirements and our advisor's feedback helped us decide what to keep and what to cut. Working as a team, we had to agree on decisions like dropping CDB90 and keep everyone's work going in the same direction.
+
+As a problem solver, I got better at checking things against the source instead of assuming. When something in the project didn't add up, the answer was usually in the actual data files or the code. I now feel more confident reading a large Java project I didn't write all of myself, and explaining how a simulation works and why its results can be trusted.

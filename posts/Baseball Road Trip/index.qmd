@@ -1,0 +1,48 @@
+---
+title: "Budget-Constrained Baseball Road Trip"
+author: "Me, Kaleb Rudolph"
+date: "2026-12-03"
+categories: [Optimization, AMPL, Python, Network Model, presentation]
+image: "route_map.png"
+description: "My Deterministic Optimization (INEG 26103) final project: a network optimization model in Python and AMPL that plans which MLB games two fans should attend to see the most ballparks on $2,000 and two weeks."
+---
+
+**Collaborator:** [Kaleb Rudolph's ePortfolio](KALEB_EPORTFOLIO_LINK)
+
+This post contains my Deterministic Optimization (INEG 26103) final group project with Kaleb Rudolph. Two fans leave Fayetteville, Arkansas with $2,000 for gas, hotels and tickets and two weeks in June 2026. We built a network optimization model that picks which MLB games to attend, and in what order, so they see the most different ballparks. We pulled real 2026 schedule, driving and price data in Python, built every feasible move between games as an arc, and solved the model in AMPL with CPLEX. The best $2,000 trip sees 7 parks, and the analysis shows why: hotels, not time, limit the trip.
+
+[Download the full appendix (PDF)](Appendix_Baseball_Road_Trip.pdf): formulation, data sources, every experiment and our AI-use documentation.
+
+![Our project asked how many different MLB ballparks two fans can see with $2,000 and 14 days. It was our final project for Deterministic Optimization with Dr. Kelly Sullivan.](Slide1.jpg)
+
+![We started by defining the decision. The fans leave Fayetteville on June 15 or later, go from game to game, and must be back by June 28. Every game has a fixed first pitch, they have to arrive 30 minutes early, they can only drive from 8 am to midnight for at most 10 hours a day, and each park only counts once. The real decision is which games to attend and in what order; where they sleep and what it costs follow from that.](Slide2.jpg)
+
+![Our project is loosely based on the Traveling Baseball Fan Problem from SAS Global Forum 2014, which visits all 30 parks as fast as possible. We changed the goal: with a money budget the trip can't see every park, so the model has to choose which ones to skip. We used real gas, hotel and ticket prices and added our own driving, arrival and hotel rules plus a rain extension. The data set has 181 games at 29 parks (we left out Toronto because of the border crossing), which gave 2,752 feasible moves.](Slide3.jpg)
+
+![All of our data is real and public. One call to the MLB Stats API gave every game, start time, park and roof type. The OSRM routing service gave drive hours and miles between all 29 parks and Fayetteville. Hotel rates came from GSA per diem rates by ZIP code, tickets from a 2026 study of minimum prices, and gas from the Bureau of Transportation Statistics. We made this map in Python to show why distance shapes every trip: only Kansas City, Arlington and St. Louis are within a day's drive.](Slide4.jpg)
+
+![Every parameter comes from data or a stated assumption. Instead of guessing how long a game takes, we pulled 7,289 games from the 2023 to 2025 pitch-clock seasons and used the 90th percentile of game length plus delays, 191 minutes. Fuel works out to $0.162 a mile, hotels run $113 to $291 a night, and tickets are the average minimum price times two people, times 1.2 on weekends. The chart shows 8 to 15 games every day in the window.](Slide5.jpg)
+
+![Next we built the network. Each game is a node, plus a node for leaving home and one for coming back. In Python we created an arc only if the fans can finish one game, drive within our rules and reach the next game 30 minutes early. Each arc's cost is fuel plus hotel nights. Because every arc goes forward in time, the network has no loops, so the model needs no subtour constraints.](Slide6.jpg)
+
+![This is the model we wrote in AMPL. It is a binary integer program built from pieces we learned in class: flow balance from the shortest path problem, a set packing constraint so each park counts once, and a capital budgeting style budget constraint. A tiny cost penalty in the objective breaks ties toward the cheaper trip without ever trading away a park.](Slide7.jpg)
+
+![The base case sees 7 parks for $1,898.54: Kansas City, Cincinnati, Pittsburgh, Detroit, Milwaukee, the White Sox and St. Louis. Hotels are 58% of the cost. The surprise was that the fans have 14 days but the best trip only uses the last 8, because each extra hotel night costs more than the parks it would add.](Slide8.jpg)
+
+![We re-solved the model for every budget from $1,000 to $4,000 in $250 steps, with the trip ending by June 21, 24 or 28. Up to $1,750 all three lines match, so money is the only limit. Above $2,000, more days add parks, about one park for every extra $250. We also tested forcing the fans to stay out all 14 days: the extra hotel nights eat the budget until about $4,000.](Slide9.jpg)
+
+![To show the value of optimizing, we coded a greedy rule a person might use by hand: always drive to the nearest unseen park you can still afford. It uses the same arcs and costs as the model. Greedy sees 5 parks at $2,000 instead of 7, and only 6 at $3,000 instead of 10, because nearest-first choices pull the trip away from the Midwest cluster.](Slide10.jpg)
+
+![We solved the LP relaxation by turning off the binary requirement. It reaches 7.94 parks by attending 18 games partly, while the real answer is 7. CPLEX closes that gap at the root with cutting planes; with cuts turned off, branch and bound explores 123 nodes. This showed us why the budget and one-per-park constraints make the variables need to be binary.](Slide11.jpg)
+
+![Dr. Sullivan suggested looking at alternative optimal trips. For each budget we fixed the number of parks at its best value and found the cheapest, least-driving and most-driving trips. At $2,500, two trips both see 8 parks but one drives 35 hours more. We also used no-good cuts to find all 7 different 7-park trips under $2,000; every one includes Kansas City, Detroit, the White Sox and St. Louis.](Slide12.jpg)
+
+![For sensitivity we changed one assumption at a time and re-solved. Hotels 25% cheaper adds an eighth park, but changing fuel economy from 20 to 30 MPG only changes the cost. We also questioned our own one-per-park rule by building a model that allows repeat visits; it gave the same answer at every budget, so the simpler model loses nothing.](Slide13.jpg)
+
+![Our extension looked at rain. We added a buffer of extra hours after open-air games only, since every 2025 postponement was at an open-air park. A 2-hour buffer never costs a park and adds at most $88. We also checked which trip games have a backup game if rained out (3 of 6 do) and tested the trip against the 4 real rainouts in June 2026; none of them were on our trip.](Slide14.jpg)
+
+![We used Claude to help find data sources, draft Python and AMPL code and suggest analyses, and we checked everything it gave us. Assertions in our code caught duplicate games, we tested its claims against the real API, simplified its code to class methods and re-solved the model with a second solver to confirm the CPLEX answer.](Slide15.jpg)
+
+![Our biggest lessons came from questioning our own choices: replacing a guessed game length with real data, cutting Toronto, simplifying the drive rule into a formula and testing the one-visit rule. The class models were the building blocks; the creative part was the rules that decide which arcs exist.](Slide16.jpg)
+
+![Our four takeaways: money, not time, limits the trip; hotels are the real cost; optimization beats a simple nearest-park rule; and trips with the same number of parks can be very different, while protecting against rain costs almost nothing.](Slide17.jpg)

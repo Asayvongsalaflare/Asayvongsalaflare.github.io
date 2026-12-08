@@ -9,7 +9,7 @@
 <meta name="author" content="Me, Bridger Hastings, Jeffrey King">
 <meta name="dcterms.date" content="2026-12-06">
 
-<title>Leipzig 2.0: Battle Simulator – Adrian Sayvongsa</title>
+<title>Leipzig 2.0: Refighting Napoleon’s Battles with Monte Carlo Simulation – Adrian Sayvongsa</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -24,6 +24,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -138,7 +173,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Leipzig 2.0: Battle Simulator</h1>
+      <h1 class="title">Leipzig 2.0: Refighting Napoleon’s Battles with Monte Carlo Simulation</h1>
                                 <div class="quarto-categories">
                 <div class="quarto-category">Java</div>
                 <div class="quarto-category">Simulation</div>
@@ -180,19 +215,96 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>This post contains my Computing Methods for IE II (INEG 22203) final group project. Leipzig 2.0 is a web app that simulates historical battles to predict who wins and how many casualties each side takes. The user can load a real battle or build their own armies and battlefield, then run the battle thousands of times to see the odds.</p>
-<section id="how-it-works" class="level2">
-<h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
-<p>The combat rules come from Europa Universalis IV’s land warfare system, and the terrain rules come from Europa Universalis V. Each side picks its infantry, cavalry, and guns, a tech level, a morale bonus, and a general. There are 8 EU4 tech levels, from the Italian Wars (tech 9) to the Napoleonic era (tech 30), and 32 real generals like Napoleon, Wellington, and Gustavus Adolphus with their fire and shock skills taken from the EU4 game files. The battlefield adds terrain, vegetation, and river crossing penalties for the attacker.</p>
-<p>A battle is fought in 20 minute turns. Phases last one hour and switch between Fire and Shock. Each phase both sides roll a die, and casualties are calculated from the roll, the general’s skill edge, the unit type, and the tech level. Combat width limits how many troops can fight at once, artillery fires from the back row, and each gun counts as its crew of 11 men. An army loses when its morale breaks or its front line is wiped out.</p>
+<section id="project-summary-skills-used" class="level2">
+<h2 class="anchored" data-anchor-id="project-summary-skills-used">Project Summary &amp; Skills Used</h2>
+<p><strong>Team:</strong> Adrian Sayvongsa, <a href="https://BridgerHastings.github.io">Bridger Hastings</a>, and <a href="https://JEFFREY-GITHUB-USERNAME.github.io">Jeffrey King</a></p>
+<p>Leipzig 2.0 is a web app that predicts who wins a historical battle and how many casualties each side takes. It is named after the Battle of Leipzig (1813), the biggest battle of the Napoleonic Wars. The user picks a real battle or builds their own, sets each army’s infantry, cavalry, artillery, tech level, morale, and general, chooses the terrain, and runs the battle thousands of times to see the odds.</p>
+<p><strong>Data:</strong> The combat rules and numbers come from Europa Universalis IV (EU4): its land warfare rules, its 8 military tech levels, and 32 real generals with fire and shock skills taken from the EU4 game files. The terrain penalties come from Europa Universalis V. Troop counts, guns, and real casualties for the preset battles come from each battle’s Wikipedia page. Every value is cited in the project README.</p>
+<p><strong>Industrial Engineering concept:</strong> The core of the project is <strong>Monte Carlo simulation</strong>, the same stochastic modeling idea used in IE to study systems with uncertainty. One battle depends on dice rolls, so a single run tells you almost nothing. Running it hundreds or thousands of times gives a probability of winning and expected losses, and then the model is validated by comparing its predictions to what actually happened.</p>
+<p><strong>Skills used:</strong></p>
+<ul>
+<li><strong>Custom Java classes:</strong> the model is split into classes like <code>Army</code>, <code>TechLevel</code>, <code>General</code>, <code>Battle</code>, <code>MonteCarlo</code>, <code>TurnLog</code>, and <code>Preset</code></li>
+<li><strong>Inheritance:</strong> the UI classes <code>MainView</code> and <code>ArmyPanel</code> extend Vaadin’s <code>VerticalLayout</code></li>
+<li><strong>ArrayLists:</strong> the battle presets and the turn by turn battle log are stored in <code>ArrayList</code>s</li>
+<li><strong>External libraries:</strong> Vaadin for the user interface, running on Spring Boot and built with Gradle</li>
+<li><strong>GitHub:</strong> the three of us worked out of a shared team repository</li>
+</ul>
 </section>
-<section id="monte-carlo-simulation" class="level2">
-<h2 class="anchored" data-anchor-id="monte-carlo-simulation">Monte Carlo simulation</h2>
-<p>Because of the dice, one battle can go either way, so the main computing piece is a Monte Carlo simulation. It replays the same battle 500 times by default (100 to 5,000) and reports the attacker’s win chance, the expected casualties for each side, and the average length of the battle. The app also shows one sample battle with a turn by turn log of dice, losses, morale, and strength, and you can reroll it.</p>
+<section id="project-development-process" class="level2">
+<h2 class="anchored" data-anchor-id="project-development-process">Project Development Process</h2>
+<p><strong>Original idea.</strong> We wanted to build a simulator that could refight the Battle of Leipzig and other famous battles and see if the result would come out the same. The first version had a lot of numbers we made up ourselves, like bonuses for weather, surprise attacks, and defensive posture, and our plan was to use the CDB90 dataset of 660 historical battles as our data.</p>
+<p><strong>How it changed.</strong> Our professor told us we couldn’t use hard-coded multipliers that we made up. Every number had to come from a source. That changed the whole project. We switched to EU4’s land warfare system as the base, because it is a well documented combat model where every value can be traced back to the game files or wiki. Our advisor approved using video game data, and we agreed the main pieces would be the Monte Carlo simulation and letting the user customize everything.</p>
+<p><strong>Roadblocks.</strong></p>
+<ul>
+<li><strong>Sourcing every number.</strong> Instead of guessing, we went through EU4’s tech, unit, and general files and cited each value. Anything we couldn’t source, like weather and surprise, we removed.</li>
+<li><strong>Fitting the data.</strong> CDB90 records strength, cavalry, and artillery but doesn’t match the way our simulator breaks armies down, so we dropped it and used Wikipedia figures for the presets instead.</li>
+<li><strong>Getting the results right.</strong> Early test runs with placeholder generals got Borodino wrong. Once we added the real generals and real troop numbers, the model predicted the right winner in all 4 preset battles.</li>
+</ul>
+<p><strong>Did it match our expectations?</strong> It changed a lot. We started out expecting a data-driven model built on a dataset, and ended up with a rules-based simulation that we validate against real battles. In the end, I think that worked better, because every number in the model has a source.</p>
 </section>
-<section id="historical-battles" class="level2">
-<h2 class="anchored" data-anchor-id="historical-battles">Historical battles</h2>
-<p>The app has presets for Leipzig (1813), Waterloo (1815), Borodino (1812), and Breitenfeld (1631), with troops, guns, and real casualties from each battle’s Wikipedia page. For each preset it compares the prediction to what actually happened. Running 5,000 simulations of each, the model picks the right winner in all 4 battles.</p>
+<section id="key-features" class="level2">
+<h2 class="anchored" data-anchor-id="key-features">Key Features</h2>
+<section id="build-any-battle" class="level3">
+<h3 class="anchored" data-anchor-id="build-any-battle">Build any battle</h3>
+<p>The user can load a preset or change anything: armies, tech level, generals, terrain, vegetation, and river crossings. Changing any setting switches the battle to “Custom.” There is also a custom units option. For example, you can rename infantry “Thor” and make each one worth 1,000,000 soldiers.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="setup.png" class="img-fluid figure-img"></p>
+<figcaption>Battle setup for Leipzig (1813), with the Coalition attacking Napoleon’s French Empire.</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-monte-carlo-simulation" class="level3">
+<h3 class="anchored" data-anchor-id="the-monte-carlo-simulation">The Monte Carlo simulation</h3>
+<p>This is the part of the project I wrote, and the most important piece of code in it. It copies both armies, fights the battle <code>runs</code> times with one seeded random number generator, and averages the results. Copying the armies matters, because otherwise the losses from one run would carry over into the next.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode java code-with-copy"><code class="sourceCode java"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> runs<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    BattleResult result <span class="op">=</span> <span class="kw">new</span> <span class="fu">Battle</span><span class="op">(</span>attacker<span class="op">.</span><span class="fu">copy</span><span class="op">(),</span> defender<span class="op">.</span><span class="fu">copy</span><span class="op">(),</span> terrainPenalty<span class="op">,</span> random<span class="op">).</span><span class="fu">run</span><span class="op">();</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>result<span class="op">.</span><span class="fu">attackerWon</span><span class="op">())</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        attackerWins<span class="op">++;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    attackerLosses <span class="op">=</span> attackerLosses <span class="op">+</span> result<span class="op">.</span><span class="fu">getAttacker</span><span class="op">().</span><span class="fu">troopLosses</span><span class="op">();</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    defenderLosses <span class="op">=</span> defenderLosses <span class="op">+</span> result<span class="op">.</span><span class="fu">getDefender</span><span class="op">().</span><span class="fu">troopLosses</span><span class="op">();</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    turns <span class="op">=</span> turns <span class="op">+</span> result<span class="op">.</span><span class="fu">getTurns</span><span class="op">();</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>attackerWinChance <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)</span> attackerWins <span class="op">/</span> runs<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The app shows the prediction next to the real historical result and one sample battle, so you can see both the odds and what a single battle looks like.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="results.png" class="img-fluid figure-img"></p>
+<figcaption>Prediction, historical result, and one sample battle for Leipzig.</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-combat-formula" class="level3">
+<h3 class="anchored" data-anchor-id="the-combat-formula">The combat formula</h3>
+<p>Each 20 minute turn, both sides deal casualties using EU4’s formula. The dice roll is adjusted by the general’s skill edge, the unit’s offense and defense pips, and the terrain penalty. Combat width limits how many soldiers can fight at once, which is what keeps huge battles like Leipzig from ending in an hour.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode java code-with-copy"><code class="sourceCode java"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rollTotal <span class="op">=</span> roll <span class="op">+</span> generalEdge <span class="op">+</span> tech<span class="op">.</span><span class="fu">offense</span><span class="op">(</span>type<span class="op">,</span> fire<span class="op">)</span> <span class="op">-</span> enemy<span class="op">.</span><span class="fu">getTech</span><span class="op">().</span><span class="fu">defense</span><span class="op">(</span>Army<span class="op">.</span><span class="fu">INFANTRY</span><span class="op">,</span> fire<span class="op">);</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>isAttacker<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    rollTotal <span class="op">=</span> rollTotal <span class="op">+</span> terrainPenalty<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> damage <span class="op">=</span> <span class="fu">baseCasualties</span><span class="op">(</span>rollTotal<span class="op">)</span> <span class="op">*</span> <span class="op">(</span>men <span class="op">/</span> REGIMENT<span class="op">)</span> <span class="op">*</span> tech<span class="op">.</span><span class="fu">modifier</span><span class="op">(</span>type<span class="op">,</span> fire<span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">/</span> enemy<span class="op">.</span><span class="fu">getTech</span><span class="op">().</span><span class="fu">getTactics</span><span class="op">()</span> <span class="op">*</span> <span class="op">(</span><span class="dv">1</span> <span class="op">+</span> turn <span class="op">/</span> <span class="fl">100.0</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The turn by turn log shows every phase of a sample battle: the dice, the losses, and how each side’s morale and strength drop until one army breaks.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="log.png" class="img-fluid figure-img"></p>
+<figcaption>Turn by turn log of a sample battle.</figcaption>
+</figure>
+</div>
+</section>
+<section id="showing-our-sources" class="level3">
+<h3 class="anchored" data-anchor-id="showing-our-sources">Showing our sources</h3>
+<p>A reference tab lists all 8 tech levels, the rules in plain English, and every general with the EU4 file, name, and date their skills came from.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="rules.png" class="img-fluid figure-img"></p>
+<figcaption>Tech levels, rules, and generals reference tab.</figcaption>
+</figure>
+</div>
+</section>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results</h3>
+<p>Running 5,000 simulations of each preset, the model picks the right winner in all 4 battles.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -227,17 +339,17 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="casualties.png" class="img-fluid figure-img"></p>
-<figcaption>Simulated vs.&nbsp;actual casualties for each preset battle (5,000 runs each). The casualty estimates are close for Borodino and the Waterloo defender, but the model overestimates the attacker’s losses at Leipzig and Breitenfeld and underestimates the French losses at Waterloo.</figcaption>
+<figcaption>Simulated vs.&nbsp;actual casualties (5,000 runs each). The estimates are close for Borodino and the Waterloo defender, but the model overestimates the attacker’s losses at Leipzig and Breitenfeld and underestimates the French losses at Waterloo.</figcaption>
 </figure>
 </div>
 </section>
-<section id="custom-battles" class="level2">
-<h2 class="anchored" data-anchor-id="custom-battles">Custom battles</h2>
-<p>The user can also make up their own battle. Any unit type can be renamed and given a worth in regular units, so for example infantry renamed “Thor” with a worth of 1,000,000 fights like a million soldiers.</p>
 </section>
-<section id="tools" class="level2">
-<h2 class="anchored" data-anchor-id="tools">Tools</h2>
-<p>Java 17, Spring Boot, Vaadin for the user interface, and Gradle.</p>
+<section id="reflection" class="level2">
+<h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
+<p>I wrote three of the project’s classes: <code>MonteCarlo</code>, <code>BattleResult</code>, and <code>ArmyPanel</code>. <code>MonteCarlo</code> is the core of the simulation. It replays the same battle hundreds of times, making fresh copies of both armies each run so losses don’t carry over, then averages the wins, casualties, and battle length to get a win percentage and expected losses. <code>BattleResult</code> stores the outcome of one battle: who won, why it ended, how long it took, and the turn by turn log. <code>ArmyPanel</code> is the input form for each army. It extends Vaadin’s <code>VerticalLayout</code>, fills in a general’s skills when you pick one from the list, switches to “Custom” if you edit them by hand, and turns the form into an <code>Army</code> object the simulation can run.</p>
+<p>The biggest thing I learned from this project is how much easier a program is to understand when it’s split into classes that each do one job. Once I knew what <code>Army</code>, <code>Battle</code>, and <code>MonteCarlo</code> each did, I could follow a whole battle from the input form to the final prediction.</p>
+<p>I also learned that scope changes are normal. Our project looked very different at the end than it did at the start, and going back to the requirements and our advisor’s feedback helped us decide what to keep and what to cut. Working as a team, we had to agree on decisions like dropping CDB90 and keep everyone’s work going in the same direction.</p>
+<p>As a problem solver, I got better at checking things against the source instead of assuming. When something in the project didn’t add up, the answer was usually in the actual data files or the code. I now feel more confident reading a large Java project I didn’t write all of myself, and explaining how a simulation works and why its results can be trusted.</p>
 
 
 </section>
