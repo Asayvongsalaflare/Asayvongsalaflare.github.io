@@ -8,7 +8,7 @@ image: "results.png"
 
 ## Project Summary & Skills Used
 
-**Team:** Adrian Sayvongsa, [Bridger Hastings](https://BridgerHastings.github.io), and [Jeffrey King](https://JEFFREY-GITHUB-USERNAME.github.io)
+**Team:** Adrian Sayvongsa, [Bridger Hastings](https://BridgerHastings.github.io), and [Jeffrey King](https://jeffreywilsonking-collab.github.io)
 
 Leipzig 2.0 is a web app that predicts who wins a historical battle and how many casualties each side takes. It is named after the Battle of Leipzig (1813), the biggest battle of the Napoleonic Wars. The user picks a real battle or builds their own, sets each army's infantry, cavalry, artillery, tech level, morale, and general, chooses the terrain, and runs the battle thousands of times to see the odds.
 
