@@ -15,8 +15,6 @@ This post contains my Deterministic Optimization (INEG 26103) final group projec
 
 ## Project Summary & Skills Used
 
-**Team:** Me and [Kaleb Rudolph](KALEB_EPORTFOLIO_LINK)
-
 We built a binary integer program that plans an MLB road trip from Fayetteville: with \$2,000 and June 15–28, 2026, which games should two fans attend, and in what order, to see the most different ballparks? The data is real: the 2026 MLB schedule (181 games at 29 parks), drive times from the OSRM routing service, GSA hotel rates, 2026 ticket prices and June gas prices. The purpose was to see what really limits a trip like this, time or money, and how much better an optimized plan is than planning by hand.
 
 **IE concept:** This is a network flow and resource allocation problem, the same kind of thinking used in logistics and vehicle routing. Choosing stops under a budget with fixed time windows is an orienteering problem with time windows. The model combines shortest path flow balance, set packing and a capital budgeting constraint.
@@ -75,7 +73,7 @@ subject to budget:
 
 **Base case.** The best \$2,000 trip sees 7 parks for \$1,898.54: Kansas City, Cincinnati, Pittsburgh, Detroit, Milwaukee, the White Sox and St. Louis. Hotels are 58% of the cost.
 
-**Tradeoff curves.** We re solved for every budget from \$1,000 to \$4,000 with three end dates. Up to \$1,750 the end date makes no difference, so money is the only limit. Above \$2,000, more days add parks, about one park for every extra \$250.
+**Tradeoff curves.** We resolved for every budget from \$1,000 to \$4,000 with three end dates. Up to \$1,750 the end date makes no difference, so money is the only limit. Above \$2,000, more days add parks, about one park for every extra \$250.
 
 ## Reflection
 
