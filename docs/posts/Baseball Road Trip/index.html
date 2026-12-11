@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2026-12-03">
 <meta name="description" content="My Deterministic Optimization (INEG 26103) final project: a network optimization model in Python and AMPL that plans which MLB games two fans should attend to see the most ballparks on $2,000 and two weeks.">
 
-<title>Budget-Constrained Baseball Road Trip – Adrian Sayvongsa</title>
+<title>Budget Constrained Baseball Road Trip – Adrian Sayvongsa</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -139,7 +174,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Budget-Constrained Baseball Road Trip</h1>
+      <h1 class="title">Budget Constrained Baseball Road Trip</h1>
                   <div>
         <div class="description">
           My Deterministic Optimization (INEG 26103) final project: a network optimization model in Python and AMPL that plans which MLB games two fans should attend to see the most ballparks on $2,000 and two weeks.
@@ -187,9 +222,68 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p><strong>Collaborator:</strong> <a href="https://KalebRudolph.github.io">Kaleb Rudolph’s ePortfolio</a></p>
+<p><strong>Collaborator:</strong> <a href="https://kalebrudolph.github.io/">Kaleb Rudolph’s ePortfolio</a></p>
 <p>This post contains my Deterministic Optimization (INEG 26103) final group project with Kaleb Rudolph. Two fans leave Fayetteville, Arkansas with $2,000 for gas, hotels and tickets and two weeks in June 2026. We built a network optimization model that picks which MLB games to attend, and in what order, so they see the most different ballparks. We pulled real 2026 schedule, driving and price data in Python, built every feasible move between games as an arc, and solved the model in AMPL with CPLEX. The best $2,000 trip sees 7 parks, and the analysis shows why: hotels, not time, limit the trip.</p>
-<p><a href="Appendix_Baseball_Road_Trip.pdf">Download the full appendix (PDF)</a>: formulation, data sources, every experiment and our AI-use documentation.</p>
+<p><a href="Appendix_Baseball_Road_Trip.pdf">Download the full appendix (PDF)</a>: formulation, data sources, every experiment and our AI use documentation.</p>
+<section id="project-summary-skills-used" class="level2">
+<h2 class="anchored" data-anchor-id="project-summary-skills-used">Project Summary &amp; Skills Used</h2>
+<p><strong>Team:</strong> Me and <a href="KALEB_EPORTFOLIO_LINK">Kaleb Rudolph</a></p>
+<p>We built a binary integer program that plans an MLB road trip from Fayetteville: with $2,000 and June 15–28, 2026, which games should two fans attend, and in what order, to see the most different ballparks? The data is real: the 2026 MLB schedule (181 games at 29 parks), drive times from the OSRM routing service, GSA hotel rates, 2026 ticket prices and June gas prices. The purpose was to see what really limits a trip like this, time or money, and how much better an optimized plan is than planning by hand.</p>
+<p><strong>IE concept:</strong> This is a network flow and resource allocation problem, the same kind of thinking used in logistics and vehicle routing. Choosing stops under a budget with fixed time windows is an orienteering problem with time windows. The model combines shortest path flow balance, set packing and a capital budgeting constraint.</p>
+<p><strong>Skills used:</strong> Python (pandas, pulling data from APIs, data cleaning), AMPL with CPLEX, network modeling, integer programming, sensitivity analysis, data visualization, using AI tools and verifying their output, and teamwork.</p>
+</section>
+<section id="project-development-process" class="level2">
+<h2 class="anchored" data-anchor-id="project-development-process">Project Development Process</h2>
+<p><strong>Original idea:</strong> We started with a different idea before switching to the baseball road trip, which gave us real data and a clear decision to optimize. Our first scope covered the whole summer and all 30 parks.</p>
+<p><strong>How the scope changed:</strong> We narrowed it to June 15–28 and 29 parks, leaving out Toronto because of the border crossing. Our first arc rules contradicted each other (a strict 10 hour cap per drive versus trips that span several days), so we switched to a 10 hour cap per day that allows multi day drives. We also turned an hour by hour driving simulation into a short formula that gives the same arcs.</p>
+<p><strong>Roadblocks and how we solved them:</strong></p>
+<ul>
+<li>The first schedule pull had duplicate game IDs from makeup and resumed games. An assert in our code caught it, and we filtered those rows out.</li>
+<li>The date field the API gives for postponed games was wrong, so we used the actual start time converted to Central time.</li>
+<li>Our first game length was a guess. We replaced it with the 90th percentile of 7,289 real games from 2023 to 2025: 191 minutes.</li>
+<li>A ZIP code lost its leading zero and broke the hotel lookup. We fixed it by reading ZIP codes as text.</li>
+<li>Our first ticket price source couldn’t be verified, so we switched to a 2026 Doc’s Sports / SeatGeek study.</li>
+</ul>
+<p><strong>Did it match expectations?</strong> Not really. I expected time to be the limit, but money was: the best $2,000 trip only uses the last 8 of the 14 days because hotel nights cost too much. I also expected a model this size to be slow, but because the network only moves forward in time it solves in under a second. After meeting with Dr.&nbsp;Sullivan we added an analysis of trips that see the same number of parks but drive very different amounts.</p>
+</section>
+<section id="key-features-highlights" class="level2">
+<h2 class="anchored" data-anchor-id="key-features-highlights">Key Features &amp; Highlights</h2>
+<p><strong>The time forward network.</strong> Every game is a node, and an arc exists only if you can finish one game, drive within the rules and make the next first pitch 30 minutes early. Because every arc points forward in time, there are no loops, so the model needs no subtour constraints. That design is why it solves fast. This is the drive rule that decides whether an arc exists:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> can_reach(leave, latest, days_apart, drive):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    evening <span class="op">=</span> <span class="bu">max</span>(<span class="dv">0</span>, <span class="bu">min</span>(MAX_DRIVE, <span class="dv">24</span>   leave))              <span class="co"># tonight, until midnight</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    morning <span class="op">=</span> <span class="bu">max</span>(<span class="dv">0</span>, <span class="bu">min</span>(MAX_DRIVE, latest   DRIVE_START))    <span class="co"># game day, from 8 am</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> days_apart <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> leave <span class="op">+</span> drive <span class="op">&lt;=</span> latest <span class="kw">and</span> drive <span class="op">&lt;=</span> evening</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> drive <span class="op">&lt;=</span> evening <span class="op">+</span> MAX_DRIVE <span class="op">*</span> (days_apart   <span class="dv">1</span>) <span class="op">+</span> morning</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>The AMPL model.</strong> This is the formulation written as code. The objective maximizes parks seen, with a tiny cost penalty so ties go to the cheaper trip. Flow balance sends one trip from home and back, attend links each game to the arcs, and the last two constraints keep each park to one visit and the total cost under budget.</p>
+<pre><code>maximize parks_seen: sum{g in GAMES} y[g]
+      eps * (sum{(i,j) in ARCS} k[i,j]*x[i,j] + sum{g in GAMES} c[g]*y[g]);
+
+subject to flow{i in NODES}:
+    sum{(i,j) in ARCS} x[i,j]   sum{(j,i) in ARCS} x[j,i] = b[i];
+
+subject to attend{g in GAMES}:
+    y[g] = sum{(i,g) in ARCS} x[i,g];
+
+subject to one_per_park{s in PARKS}:
+    sum{g in GAMES} a[g,s]*y[g] &lt;= 1;
+
+subject to budget:
+    sum{(i,j) in ARCS} k[i,j]*x[i,j] + sum{g in GAMES} c[g]*y[g] &lt;= B;</code></pre>
+<p><strong>Real data behind every parameter.</strong> One MLB API call gives every game, start time, park and roof type, and the OSRM matrix gives drive hours and miles between all 29 parks and Fayetteville. Using real game lengths instead of a guess means the plan rarely breaks because a game ran long.</p>
+<p><strong>Base case.</strong> The best $2,000 trip sees 7 parks for $1,898.54: Kansas City, Cincinnati, Pittsburgh, Detroit, Milwaukee, the White Sox and St.&nbsp;Louis. Hotels are 58% of the cost.</p>
+<p><strong>Tradeoff curves.</strong> We re solved for every budget from $1,000 to $4,000 with three end dates. Up to $1,750 the end date makes no difference, so money is the only limit. Above $2,000, more days add parks, about one park for every extra $250.</p>
+</section>
+<section id="reflection" class="level2">
+<h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
+<p><strong>What I contributed:</strong> I handled the data collection, built the network, and ran the first two experiments, the base case and the tradeoff curves. The part I’m most proud of is the AMPL code, because it’s what brings the model to life. Seeing the formulation turn into code that actually solves and gives a real trip made everything click.</p>
+<p><strong>What I learned about modeling:</strong> The hardest part for me was formulating the model. Figuring out the right decision variables, how flow balance makes one trip from home and back, and how the budget and one per park constraints fit on top of the network took a lot of trial and error. I learned that most of the work in an optimization project happens before you solve: defining the decision, cleaning the data and deciding which arcs should exist. I also learned to question my own assumptions, like checking that the one visit rule didn’t cost us any parks.</p>
+<p><strong>What I learned from challenges:</strong> Real data is messy. Duplicate games, wrong dates and missing ZIP codes all broke something, and catching them taught me to add checks to my code instead of trusting the output. Our first arc rules contradicted each other, and fixing that showed me how much a small modeling choice changes the answer.</p>
+<p><strong>How I grew:</strong> I got much more comfortable with Python for pulling and cleaning data, and with AMPL for building and re solving a model many times. Working with a partner taught me to split the work clearly and make sure our parts fit together.</p>
+<p><strong>What I feel more confident about now:</strong> Turning a real world question into a formulation and then into working AMPL code, and using AI tools in a way where I check and understand everything they give me.</p>
+</section>
+<section id="presentation" class="level2">
+<h2 class="anchored" data-anchor-id="presentation">Presentation</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide1.jpg" class="img-fluid figure-img"></p>
@@ -217,7 +311,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide5.jpg" class="img-fluid figure-img"></p>
-<figcaption>Every parameter comes from data or a stated assumption. Instead of guessing how long a game takes, we pulled 7,289 games from the 2023 to 2025 pitch-clock seasons and used the 90th percentile of game length plus delays, 191 minutes. Fuel works out to $0.162 a mile, hotels run $113 to $291 a night, and tickets are the average minimum price times two people, times 1.2 on weekends. The chart shows 8 to 15 games every day in the window.</figcaption>
+<figcaption>Every parameter comes from data or a stated assumption. Instead of guessing how long a game takes, we pulled 7,289 games from the 2023 to 2025 pitch clock seasons and used the 90th percentile of game length plus delays, 191 minutes. Fuel works out to $0.162 a mile, hotels run $113 to $291 a night, and tickets are the average minimum price times two people, times 1.2 on weekends. The chart shows 8 to 15 games every day in the window.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -241,59 +335,60 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide9.jpg" class="img-fluid figure-img"></p>
-<figcaption>We re-solved the model for every budget from $1,000 to $4,000 in $250 steps, with the trip ending by June 21, 24 or 28. Up to $1,750 all three lines match, so money is the only limit. Above $2,000, more days add parks, about one park for every extra $250. We also tested forcing the fans to stay out all 14 days: the extra hotel nights eat the budget until about $4,000.</figcaption>
+<figcaption>We re solved the model for every budget from $1,000 to $4,000 in $250 steps, with the trip ending by June 21, 24 or 28. Up to $1,750 all three lines match, so money is the only limit. Above $2,000, more days add parks, about one park for every extra $250. We also tested forcing the fans to stay out all 14 days: the extra hotel nights eat the budget until about $4,000.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide10.jpg" class="img-fluid figure-img"></p>
-<figcaption>To show the value of optimizing, we coded a greedy rule a person might use by hand: always drive to the nearest unseen park you can still afford. It uses the same arcs and costs as the model. Greedy sees 5 parks at $2,000 instead of 7, and only 6 at $3,000 instead of 10, because nearest-first choices pull the trip away from the Midwest cluster.</figcaption>
+<figcaption>To show the value of optimizing, we coded a greedy rule a person might use by hand: always drive to the nearest unseen park you can still afford. It uses the same arcs and costs as the model. Greedy sees 5 parks at $2,000 instead of 7, and only 6 at $3,000 instead of 10, because nearest first choices pull the trip away from the Midwest cluster.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide11.jpg" class="img-fluid figure-img"></p>
-<figcaption>We solved the LP relaxation by turning off the binary requirement. It reaches 7.94 parks by attending 18 games partly, while the real answer is 7. CPLEX closes that gap at the root with cutting planes; with cuts turned off, branch and bound explores 123 nodes. This showed us why the budget and one-per-park constraints make the variables need to be binary.</figcaption>
+<figcaption>We solved the LP relaxation by turning off the binary requirement. It reaches 7.94 parks by attending 18 games partly, while the real answer is 7. CPLEX closes that gap at the root with cutting planes; with cuts turned off, branch and bound explores 123 nodes. This showed us why the budget and one per park constraints make the variables need to be binary.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide12.jpg" class="img-fluid figure-img"></p>
-<figcaption>Dr.&nbsp;Sullivan suggested looking at alternative optimal trips. For each budget we fixed the number of parks at its best value and found the cheapest, least-driving and most-driving trips. At $2,500, two trips both see 8 parks but one drives 35 hours more. We also used no-good cuts to find all 7 different 7-park trips under $2,000; every one includes Kansas City, Detroit, the White Sox and St.&nbsp;Louis.</figcaption>
+<figcaption>Dr.&nbsp;Sullivan suggested looking at alternative optimal trips. For each budget we fixed the number of parks at its best value and found the cheapest, least driving and most driving trips. At $2,500, two trips both see 8 parks but one drives 35 hours more. We also used no good cuts to find all 7 different 7 park trips under $2,000; every one includes Kansas City, Detroit, the White Sox and St.&nbsp;Louis.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide13.jpg" class="img-fluid figure-img"></p>
-<figcaption>For sensitivity we changed one assumption at a time and re-solved. Hotels 25% cheaper adds an eighth park, but changing fuel economy from 20 to 30 MPG only changes the cost. We also questioned our own one-per-park rule by building a model that allows repeat visits; it gave the same answer at every budget, so the simpler model loses nothing.</figcaption>
+<figcaption>For sensitivity we changed one assumption at a time and re solved. Hotels 25% cheaper adds an eighth park, but changing fuel economy from 20 to 30 MPG only changes the cost. We also questioned our own one per park rule by building a model that allows repeat visits; it gave the same answer at every budget, so the simpler model loses nothing.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide14.jpg" class="img-fluid figure-img"></p>
-<figcaption>Our extension looked at rain. We added a buffer of extra hours after open-air games only, since every 2025 postponement was at an open-air park. A 2-hour buffer never costs a park and adds at most $88. We also checked which trip games have a backup game if rained out (3 of 6 do) and tested the trip against the 4 real rainouts in June 2026; none of them were on our trip.</figcaption>
+<figcaption>Our extension looked at rain. We added a buffer of extra hours after open air games only, since every 2025 postponement was at an open air park. A 2 hour buffer never costs a park and adds at most $88. We also checked which trip games have a backup game if rained out (3 of 6 do) and tested the trip against the 4 real rainouts in June 2026; none of them were on our trip.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide15.jpg" class="img-fluid figure-img"></p>
-<figcaption>We used Claude to help find data sources, draft Python and AMPL code and suggest analyses, and we checked everything it gave us. Assertions in our code caught duplicate games, we tested its claims against the real API, simplified its code to class methods and re-solved the model with a second solver to confirm the CPLEX answer.</figcaption>
+<figcaption>We used Claude to help find data sources, draft Python and AMPL code and suggest analyses, and we checked everything it gave us. Assertions in our code caught duplicate games, we tested its claims against the real API, simplified its code to class methods and re solved the model with a second solver to confirm the CPLEX answer.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide16.jpg" class="img-fluid figure-img"></p>
-<figcaption>Our biggest lessons came from questioning our own choices: replacing a guessed game length with real data, cutting Toronto, simplifying the drive rule into a formula and testing the one-visit rule. The class models were the building blocks; the creative part was the rules that decide which arcs exist.</figcaption>
+<figcaption>Our biggest lessons came from questioning our own choices: replacing a guessed game length with real data, cutting Toronto, simplifying the drive rule into a formula and testing the one visit rule. The class models were the building blocks; the creative part was the rules that decide which arcs exist.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Slide17.jpg" class="img-fluid figure-img"></p>
-<figcaption>Our four takeaways: money, not time, limits the trip; hotels are the real cost; optimization beats a simple nearest-park rule; and trips with the same number of parks can be very different, while protecting against rain costs almost nothing.</figcaption>
+<figcaption>Our four takeaways: money, not time, limits the trip; hotels are the real cost; optimization beats a simple nearest park rule; and trips with the same number of parks can be very different, while protecting against rain costs almost nothing.</figcaption>
 </figure>
 </div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
